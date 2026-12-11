@@ -1,0 +1,32 @@
+# Variáveis de ambiente
+.env
+*.env
+.env.*
+
+# .NET
+bin/
+obj/
+publish/
+*.user
+*.suo
+*.cache
+
+# Banco de dados local SQLite
+*.db
+*.db-shm
+*.db-wal
+App_Data/
+
+# Frontend Angular
+node_modules/
+dist/
+.angular/
+EstudeiPassei.Api/wwwroot/
+
+# IDEs e Sistema
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,100 @@
+<header class="app-header" role="banner">
+  <div class="header-inner">
+
+    <a routerLink="/" class="header-brand" aria-label="EstudeiPassei — Página inicial">
+      <span class="brand-icon" aria-hidden="true">
+        <app-icon name="logo" size="19" strokeWidth="2.1"></app-icon>
+      </span>
+      <span class="brand-name">Estudei<span class="brand-accent">Passei</span></span>
+    </a>
+
+    <nav class="header-nav" role="navigation" aria-label="Navegação principal">
+      <ng-container *ngIf="!estaLogado && !estaNaRotaAutenticacao">
+        <a routerLink="/login" class="nav-link">Entrar</a>
+        <a routerLink="/cadastro" class="nav-link">Cadastrar</a>
+      </ng-container>
+    </nav>
+
+    <div class="header-actions">
+      <button
+        class="btn-icon"
+        (click)="alternarTema()"
+        [attr.aria-label]="temaEscuro ? 'Mudar para modo claro' : 'Mudar para modo escuro'"
+        [title]="temaEscuro ? 'Modo claro' : 'Modo escuro'"
+      >
+        <app-icon *ngIf="temaEscuro" name="theme-light" size="18" strokeWidth="2" [ariaHidden]="true"></app-icon>
+        <app-icon *ngIf="!temaEscuro" name="theme-dark" size="18" strokeWidth="2" [ariaHidden]="true"></app-icon>
+      </button>
+
+      <ng-container *ngIf="estaLogado">
+
+        <a routerLink="/painel" class="btn-icon--label" *ngIf="!estaNaRotaPainel" title="Ir para o Painel">
+          Painel
+        </a>
+
+        <div class="profile-menu-wrapper" (click)="$event.stopPropagation()" [class.profile-menu-wrapper--open]="menuPerfilAberto">
+          <button
+            class="user-chip"
+            (click)="alternarMenuPerfil()"
+            [attr.aria-expanded]="menuPerfilAberto"
+            aria-haspopup="true"
+            aria-controls="profile-dropdown"
+            [attr.aria-label]="'Menu de ' + nomeUsuarioAtual"
+          >
+            <div class="user-avatar" aria-hidden="true">{{ inicialUsuario }}</div>
+            <span class="user-name">{{ nomeUsuarioAtual }}</span>
+            <app-icon name="chevron-down" class="chevron-icon" [class.chevron-icon--open]="menuPerfilAberto" size="12" strokeWidth="2.5" [ariaHidden]="true"></app-icon>
+          </button>
+
+          <div
+            id="profile-dropdown"
+            class="profile-dropdown"
+            role="menu"
+            *ngIf="menuPerfilAberto"
+            (click)="$event.stopPropagation()"
+            aria-label="Menu do usuário"
+          >
+            <div class="dropdown-user-info">
+              <div class="dropdown-avatar" aria-hidden="true">{{ inicialUsuario }}</div>
+              <div>
+                <div class="dropdown-user-name">{{ nomeUsuarioAtual }}</div>
+                <div class="dropdown-user-email text-xs text-muted">{{ emailUsuarioAtual }}</div>
+              </div>
+            </div>
+
+            <div class="dropdown-divider" role="separator" aria-hidden="true" *ngIf="!ehModoDemo"></div>
+
+            <button
+              *ngIf="!ehModoDemo"
+              class="dropdown-item"
+              role="menuitem"
+              (click)="abrirTrocaSenha()"
+            >
+              <app-icon name="password" size="15" strokeWidth="2" [ariaHidden]="true"></app-icon>
+              Trocar senha
+            </button>
+
+            <div class="dropdown-divider" role="separator" aria-hidden="true"></div>
+
+            <button
+              class="dropdown-item dropdown-item--danger"
+              role="menuitem"
+              (click)="sair()"
+            >
+              <app-icon name="logout" size="15" strokeWidth="2" [ariaHidden]="true"></app-icon>
+              Sair
+            </button>
+          </div>
+        </div>
+
+      </ng-container>
+
+      <ng-container *ngIf="!estaLogado && !estaNaRotaAutenticacao">
+        <a routerLink="/cadastro" class="btn-primary btn-sm">Começar grátis</a>
+      </ng-container>
+    </div>
+
+  </div>
+</header>
+
+<app-trocar-senha *ngIf="mudandoSenha" (fechar)="fecharTrocaSenha()"></app-trocar-senha>

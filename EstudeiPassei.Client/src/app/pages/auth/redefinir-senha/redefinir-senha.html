@@ -1,0 +1,45 @@
+<app-header></app-header>
+<div class="auth-container">
+  <div class="glass-panel auth-card">
+    <div class="auth-header">
+      <h2>Criar Nova Senha</h2>
+      <p>Você está redefinindo a senha da conta <strong>{{contextoEmail}}</strong>.</p>
+    </div>
+
+    <form [formGroup]="formularioRedefinir" (ngSubmit)="enviar()" *ngIf="contextoEmail && contextoToken">
+      
+      <div class="form-group">
+        <label for="senha">Nova Senha</label>
+        <input 
+          type="password" 
+          id="senha" 
+          class="form-control"
+          [class.is-invalid]="formularioRedefinir.get('senha')?.invalid && formularioRedefinir.get('senha')?.touched"
+          formControlName="senha" 
+          placeholder="Mínimo de 6 caracteres"
+        >
+        <div *ngIf="formularioRedefinir.get('senha')?.invalid && formularioRedefinir.get('senha')?.touched" class="invalid-feedback">
+          A senha precisa ter pelo menos 6 caracteres.
+        </div>
+      </div>
+
+      <div *ngIf="mensagemErro" class="error-message">
+        {{ mensagemErro }}
+      </div>
+
+      <div *ngIf="mensagemSucesso" class="success-message">
+        {{ mensagemSucesso }}
+        <div class="redirect-message">Redirecionando de volta ao login...</div>
+      </div>
+
+      <button type="submit" class="btn-primary w-100" [disabled]="formularioRedefinir.invalid || carregando">
+        {{ carregando ? 'Salvando...' : 'Confirmar e Entrar' }}
+      </button>
+    </form>
+
+    <div class="auth-footer footer-spaced">
+      <a routerLink="/login" class="cancelar-link">Cancelar e voltar ao login</a>
+    </div>
+  </div>
+</div>
+<app-footer></app-footer>

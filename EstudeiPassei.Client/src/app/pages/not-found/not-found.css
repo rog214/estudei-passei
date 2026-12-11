@@ -1,0 +1,54 @@
+.not-found-page {
+  min-height: calc(100vh - 100px); 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-6);
+  background-color: var(--color-bg);
+}
+
+.not-found-card {
+  max-width: 480px;
+  width: 100%;
+  padding: var(--sp-10) var(--sp-8);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.icon-wrapper {
+  color: var(--color-accent);
+  margin-bottom: var(--sp-2);
+}
+
+h1.gradient-text {
+  font-size: 6rem;
+  line-height: 1;
+  margin: 0;
+  background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-hover) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+h2 {
+  font-size: 1.75rem;
+  margin: 0;
+  color: var(--color-text-1);
+}
+
+p {
+  color: var(--color-text-2);
+  line-height: 1.6;
+  font-size: 1.05rem;
+  margin-bottom: var(--sp-4);
+}
+
+.actions {
+  display: flex;
+  gap: var(--sp-4);
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}

@@ -1,0 +1,65 @@
+<app-header></app-header>
+<div class="auth-container">
+  <div class="glass-panel auth-card">
+    <div class="auth-header">
+      <h2>Criar uma Conta</h2>
+      <p>Comece sua jornada no EstudeiPassei</p>
+    </div>
+
+    <form [formGroup]="formularioCadastro" (ngSubmit)="enviar()">
+      <div class="form-group">
+        <label for="nome">Nome</label>
+        <input 
+          type="text" 
+          id="nome" 
+          class="form-control" 
+          formControlName="nome" 
+          placeholder="João da Silva"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="email">E-mail</label>
+        <input
+          type="email"
+          id="email"
+          class="form-control"
+          [class.is-invalid]="formularioCadastro.get('email')?.invalid && formularioCadastro.get('email')?.touched"
+          formControlName="email"
+          placeholder="joao@exemplo.com"
+        >
+        <div *ngIf="formularioCadastro.get('email')?.invalid && formularioCadastro.get('email')?.touched" class="invalid-feedback">
+          Digite um e-mail válido (ex: nome@dominio.com).
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="senha">Senha</label>
+        <input
+          type="password"
+          id="senha"
+          class="form-control"
+          [class.is-invalid]="formularioCadastro.get('senha')?.invalid && formularioCadastro.get('senha')?.touched"
+          formControlName="senha"
+          placeholder="Pelo menos 6 caracteres"
+        >
+        <div *ngIf="formularioCadastro.get('senha')?.invalid && formularioCadastro.get('senha')?.touched" class="invalid-feedback">
+          A senha deve ter pelo menos 6 caracteres.
+        </div>
+      </div>
+
+      <div *ngIf="mensagemErro" class="error-message">
+        {{ mensagemErro }}
+      </div>
+
+      <button type="submit" class="btn-primary w-100" [disabled]="formularioCadastro.invalid">
+        Cadastrar
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      <p>Já tem uma conta? <a routerLink="/login">Entrar</a></p>
+    </div>
+  </div>
+</div>
+<app-footer></app-footer>

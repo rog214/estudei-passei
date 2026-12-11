@@ -1,0 +1,19 @@
+<main class="not-found-page">
+  <div class="glass-panel not-found-card">
+    <div class="icon-wrapper">
+      <app-icon name="error" size="48" strokeWidth="2"></app-icon>
+    </div>
+    <h1 class="gradient-text">404</h1>
+    <h2>Página não encontrada</h2>
+    <p>A página que você tentou acessar não existe, foi movida ou você se perdeu pelo caminho.</p>
+    
+    <div class="actions">
+      <a routerLink="/painel" class="btn-primary">
+        Ir para o Painel
+        <app-icon name="arrow-right" size="16" stroke="var(--color-text-1)" strokeWidth="2" [ariaHidden]="true"></app-icon>
+      </a>
+      <a routerLink="/" class="btn-secondary">Ou vá para o Início</a>
+    </div>
+  </div>
+</main>
+<app-footer></app-footer>

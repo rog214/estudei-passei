@@ -1,0 +1,15 @@
+.form-group-spaced {
+  margin-bottom: 1rem;
+}
+
+.pwd-error {
+  color: var(--color-red);
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+}
+
+.pwd-success {
+  color: var(--color-green);
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+}

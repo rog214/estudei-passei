@@ -1,0 +1,71 @@
+<app-header></app-header>
+<main class="home-page">
+
+  
+  <section class="hero" aria-labelledby="hero-headline">
+    <div class="hero-inner">
+      <div class="hero-badge">
+        <span class="badge-dot" aria-hidden="true"></span>
+        Ambiente de estudos inteligente
+      </div>
+      <h1 class="hero-headline" id="hero-headline">
+        Foque no que<br>
+        <span class="headline-gradient">realmente importa</span>
+      </h1>
+      <p class="hero-subtitle">
+        Workspaces por disciplina, gestão de tarefas, Pomodoro, anotações e flashcards com repetição espaçada. Tudo em um só lugar.
+      </p>
+
+      <div class="hero-actions" *ngIf="!(usuarioAtual$ | async); else loggedIn">
+        <button (click)="entrarModoDemo()" type="button" class="btn-primary btn-hero">
+          Testar Modo Demo
+          <app-icon name="arrow-right" size="16" strokeWidth="2.5" [ariaHidden]="true"></app-icon>
+        </button>
+        <button routerLink="/cadastro" class="btn-secondary">Criar conta grátis</button>
+        <button routerLink="/login" class="btn-ghost">Já tenho conta</button>
+      </div>
+
+      <ng-template #loggedIn>
+        <div class="hero-actions">
+          <button routerLink="/painel" class="btn-primary btn-hero">
+            Ir para o Painel
+            <app-icon name="arrow-right" size="16" strokeWidth="2.5" [ariaHidden]="true"></app-icon>
+          </button>
+        </div>
+      </ng-template>
+    </div>
+  </section>
+
+  
+  <section class="features" aria-label="Funcionalidades principais">
+    <div class="features-grid">
+
+      <article class="feature-card">
+        <div class="feature-icon feature-icon--purple" aria-hidden="true">
+          <app-icon name="focus" size="22" strokeWidth="2"></app-icon>
+        </div>
+        <h3>Sessões de Foco</h3>
+        <p>Timer Pomodoro integrado por workspace. Mantenha o ritmo e bata suas metas diárias de estudo.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon feature-icon--green" aria-hidden="true">
+          <app-icon name="tab-tasks" size="22" strokeWidth="2"></app-icon>
+        </div>
+        <h3>Gestão de Tarefas</h3>
+        <p>Organize suas tarefas por disciplina, marque o progresso e visualize o que já foi concluído.</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon feature-icon--amber" aria-hidden="true">
+          <app-icon name="tab-flashcards" size="22" strokeWidth="2"></app-icon>
+        </div>
+        <h3>Flashcards</h3>
+        <p>Crie flashcards e revise com repetição espaçada. O sistema prioriza o que você ainda não domina.</p>
+      </article>
+
+    </div>
+  </section>
+
+</main>
+<app-footer></app-footer>

@@ -1,0 +1,512 @@
+<app-header></app-header>
+
+<div class="dashboard-layout">
+
+
+  <aside class="sidebar" role="complementary" aria-label="Espaços de trabalho e sessão foco">
+
+    <section class="sidebar-section">
+      <h2 class="sidebar-title">Espaços de Trabalho</h2>
+
+      <ul class="workspace-list" role="list" aria-label="Lista de espaços">
+        <li *ngFor="let ws of espacos" role="listitem" class="ws-list-item">
+          <button
+            class="ws-item"
+            [class.ws-item--active]="ws.id === espacoAtivoId"
+            (click)="selecionarEspaco(ws.id)"
+            [attr.aria-current]="ws.id === espacoAtivoId ? 'true' : null"
+          >
+            <span class="ws-dot" aria-hidden="true"></span>
+            <span class="ws-name">{{ ws.nome }}</span>
+          </button>
+          <div class="ws-actions">
+            <button class="ws-action-btn" (click)="abrirModalEspaco(ws.id)" title="Renomear espaço" aria-label="Renomear {{ ws.nome }}">
+              <app-icon name="edit" size="12" strokeWidth="2.5"></app-icon>
+            </button>
+            <button class="ws-action-btn ws-action-btn--danger" (click)="excluirEspaco(ws.id)" title="Excluir espaço" aria-label="Excluir {{ ws.nome }}">
+              <app-icon name="trash-simple" size="12" strokeWidth="2.5"></app-icon>
+            </button>
+          </div>
+        </li>
+      </ul>
+
+      <button class="btn-add-workspace" (click)="abrirModalEspaco()">
+        <app-icon name="add" size="14" strokeWidth="2.5" aria-hidden="true"></app-icon>
+        Novo Espaço
+      </button>
+    </section>
+
+    <div class="sidebar-divider" role="separator" aria-hidden="true"></div>
+
+
+    <section class="sidebar-section pomodoro-section" aria-label="Sessão de foco Pomodoro">
+      <h2 class="sidebar-title">Sessão Foco</h2>
+
+
+      <div class="timer-radial-container" [class.timer-active]="timerRodando" aria-live="polite" aria-label="Tempo restante: {{ tempoFormatado }}">
+        <svg class="timer-svg" viewBox="0 0 100 100">
+
+          <circle class="timer-track" cx="50" cy="50" r="45" />
+          <circle class="timer-progress" cx="50" cy="50" r="45" [style.stroke-dashoffset]="calcularDashOffset()" />
+        </svg>
+        <div class="timer-text-content">
+          <span class="timer-display">{{ tempoFormatado }}</span>
+          <span class="timer-label">{{ timerRodando ? 'Focando' : 'Pausado' }}</span>
+        </div>
+      </div>
+
+      <div class="timer-controls">
+        <button class="btn-primary timer-btn-start" (click)="alternarTimer()">
+          <app-icon *ngIf="!timerRodando" name="play" size="14" fill="currentColor" stroke="none" aria-hidden="true"></app-icon>
+          <app-icon *ngIf="timerRodando" name="pause-square" size="14" aria-hidden="true"></app-icon>
+          {{ timerRodando ? 'Pausar Foco' : 'Iniciar' }}
+        </button>
+        <button class="btn-icon timer-reset-btn" (click)="reiniciarTimer()" title="Reiniciar 25:00" aria-label="Reiniciar Foco">
+          <app-icon name="reset" size="16"></app-icon>
+        </button>
+      </div>
+
+      <div class="lofi-player" *ngIf="timerRodando">
+        <button class="btn-lofi-play" (click)="alternarLoFi()" [title]="lofiPausado ? 'Tocar' : 'Pausar'" [attr.aria-label]="lofiPausado ? 'Tocar Lo-Fi' : 'Pausar Lo-Fi'">
+          <app-icon *ngIf="lofiPausado" name="play" size="16" fill="currentColor" stroke="none" cssClass="lofi-svg-play"></app-icon>
+          <app-icon *ngIf="!lofiPausado" name="pause-bars" size="16" fill="currentColor" stroke="none"></app-icon>
+        </button>
+
+        <div class="lofi-info">
+          <div class="lofi-title">
+            Lo-Fi Beats
+            <app-icon *ngIf="!lofiPausado" name="music" size="12" stroke="var(--color-accent)" strokeWidth="2.5" cssClass="animate-pulse"></app-icon>
+          </div>
+          <span class="lofi-status">{{ lofiPausado ? 'Pausada' : 'Reproduzindo' }}</span>
+        </div>
+
+        <div class="volume-wrapper">
+          <input type="range" class="volume-slider" min="0" max="1" step="0.05" [value]="volumeLoFi" (input)="alterarVolumeLoFi($event)" title="Volume" aria-label="Volume" />
+        </div>
+      </div>
+    </section>
+
+  </aside>
+
+
+  <main class="dashboard-main" role="main">
+
+    <ng-container *ngIf="espacoAtivo; else emptyState">
+
+
+      <div class="workspace-header">
+        <div class="workspace-header-top">
+          <div class="workspace-info">
+            <div class="workspace-title-row">
+              <h1 class="workspace-name">{{ espacoAtivo!.nome }}</h1>
+              <span *ngIf="ehModoDemo" class="demo-pill">Modo Demo</span>
+            </div>
+            <p class="workspace-meta text-muted text-sm">
+              {{ tarefasPendentes.length }} tarefa{{ tarefasPendentes.length !== 1 ? 's' : '' }} pendente{{ tarefasPendentes.length !== 1 ? 's' : '' }}
+              · {{ todosFlashcards.length }} flashcard{{ todosFlashcards.length !== 1 ? 's' : '' }}
+              <ng-container *ngIf="flashcardsParaRevisar.length > 0">
+                · <strong class="meta-highlight">{{ flashcardsParaRevisar.length }} p/ revisar</strong>
+              </ng-container>
+            </p>
+          </div>
+
+          <button
+            *ngIf="ehModoDemo"
+            type="button"
+            class="btn-ghost btn-reset-demo"
+            (click)="resetarDemo()"
+            title="Restaurar dados iniciais do Modo Demo"
+          >
+            <app-icon name="reset" size="14" [ariaHidden]="true"></app-icon>
+            Resetar demo
+          </button>
+        </div>
+
+        <div class="workspace-progress" *ngIf="espacoAtivo!.tarefas.length > 0">
+          <div class="progress-track" role="progressbar" [attr.aria-valuenow]="percentualTarefasConcluidas" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-fill" [style.width.%]="percentualTarefasConcluidas"></div>
+          </div>
+          <span class="progress-label">{{ percentualTarefasConcluidas }}% concluído</span>
+        </div>
+      </div>
+
+
+      <nav class="tabs" role="tablist" aria-label="Seções do espaço de trabalho">
+        <button
+          class="tab-btn"
+          [class.tab-btn--active]="espacoAtivo!.abaAtiva === 'tarefas'"
+          role="tab"
+          [attr.aria-selected]="espacoAtivo!.abaAtiva === 'tarefas'"
+          (click)="definirAba('tarefas')"
+        >
+          <app-icon name="tab-tasks" size="14" aria-hidden="true"></app-icon>
+          Tarefas
+          <span class="tab-badge" *ngIf="tarefasPendentes.length > 0">{{ tarefasPendentes.length }}</span>
+        </button>
+        <button
+          class="tab-btn"
+          [class.tab-btn--active]="espacoAtivo!.abaAtiva === 'anotacoes'"
+          role="tab"
+          [attr.aria-selected]="espacoAtivo!.abaAtiva === 'anotacoes'"
+          (click)="definirAba('anotacoes')"
+        >
+          <app-icon name="tab-notes" size="14" aria-hidden="true"></app-icon>
+          Anotações
+        </button>
+        <button
+          class="tab-btn"
+          [class.tab-btn--active]="espacoAtivo!.abaAtiva === 'flashcards'"
+          role="tab"
+          [attr.aria-selected]="espacoAtivo!.abaAtiva === 'flashcards'"
+          (click)="definirAba('flashcards')"
+        >
+          <app-icon name="tab-flashcards" size="14" aria-hidden="true"></app-icon>
+          Flashcards
+          <span class="tab-badge tab-badge--amber" *ngIf="flashcardsParaRevisar.length > 0">{{ flashcardsParaRevisar.length }}</span>
+        </button>
+      </nav>
+
+
+      <section *ngIf="espacoAtivo!.abaAtiva === 'tarefas'" class="tab-panel" role="tabpanel" aria-label="Tarefas">
+
+        <div class="task-input-row">
+          <input
+            type="text"
+            class="form-control"
+            [(ngModel)]="tituloNovaTarefa"
+            (keyup.enter)="adicionarTarefa()"
+            placeholder="Nova tarefa…"
+            aria-label="Título da nova tarefa"
+          />
+          <button class="btn-primary" (click)="adicionarTarefa()" [disabled]="!tituloNovaTarefa.trim()">Adicionar</button>
+        </div>
+
+        <div class="task-columns">
+
+          <section class="task-col" aria-label="Tarefas a fazer">
+            <h3 class="col-header">
+              <span class="col-dot col-dot--pending" aria-hidden="true"></span>
+              A Fazer <span class="col-count">{{ tarefasPendentes.length }}</span>
+            </h3>
+            <ul class="task-list" role="list">
+              <li
+                *ngFor="let tarefa of tarefasPendentes"
+                class="task-item"
+                [class.task-item--dragging]="tarefaArrastadaId === tarefa.id"
+                [class.task-item--drag-over]="tarefaAlvoId === tarefa.id"
+                role="listitem"
+                draggable="true"
+                (dragstart)="aoArrastarInicio(tarefa)"
+                (dragover)="aoArrastarSobre($event, tarefa)"
+                (drop)="aoSoltar(tarefa)"
+                (dragend)="aoArrastarFim()"
+              >
+
+                <ng-container *ngIf="tarefaEditandoId !== tarefa.id">
+
+                  <span class="drag-grip" aria-hidden="true" title="Arrastar para reordenar">
+                    <app-icon name="drag-grip" size="12"></app-icon>
+                  </span>
+
+                  <label class="task-label">
+                    <input type="checkbox" [checked]="tarefa.concluida" (change)="alternarTarefa(tarefa)" class="task-checkbox" [attr.aria-label]="'Marcar como concluída: ' + tarefa.titulo" />
+                    <span
+                      class="task-title"
+                      (dblclick)="abrirAnotacoesTarefa(tarefa)"
+                      title="Clique duplo para adicionar anotações"
+                    >{{ tarefa.titulo }}</span>
+
+                    <span *ngIf="tarefa.anotacoes" class="task-notes-badge task-notes-badge-clickable" title="Ver anotações" role="button" tabindex="0" (click)="$event.preventDefault(); $event.stopPropagation(); abrirAnotacoesTarefa(tarefa)" (keyup.enter)="abrirAnotacoesTarefa(tarefa)">
+                      📝 <span>Nota</span>
+                    </span>
+                  </label>
+
+                  <div class="task-item-actions">
+                    <button class="btn-delete" (click)="abrirAnotacoesTarefa(tarefa)" aria-label="Anotações da tarefa" title="Ver anotações">
+                      <app-icon name="notes-mini" size="14"></app-icon>
+                    </button>
+                    <button class="btn-delete btn-edit-task" (click)="iniciarEdicaoTarefa(tarefa)" aria-label="Editar tarefa" title="Editar">
+                      <app-icon name="edit" size="14"></app-icon>
+                    </button>
+                    <button class="btn-delete" (click)="excluirTarefa(espacoAtivo!, tarefa)" aria-label="Excluir tarefa" title="Excluir">
+                      <app-icon name="trash" size="14"></app-icon>
+                    </button>
+                  </div>
+                </ng-container>
+
+
+                <div *ngIf="tarefaEditandoId === tarefa.id" class="task-edit-row">
+                  <input
+                    type="text"
+                    class="form-control task-edit-input"
+                    [(ngModel)]="tituloTarefaEditando"
+                    (keyup.enter)="salvarEdicaoTarefa(tarefa)"
+                    (keyup.escape)="cancelarEdicaoTarefa()"
+                    autofocus
+                  />
+                  <button class="btn-primary btn-edit-task-action" (click)="salvarEdicaoTarefa(tarefa)">OK</button>
+                  <button class="btn-secondary btn-edit-task-action" (click)="cancelarEdicaoTarefa()">✕</button>
+                </div>
+              </li>
+              <li *ngIf="tarefasPendentes.length === 0" class="task-empty text-muted text-sm">
+                Nenhuma tarefa pendente ✓
+              </li>
+            </ul>
+          </section>
+
+
+          <section class="task-col" aria-label="Tarefas concluídas">
+            <h3 class="col-header">
+              <span class="col-dot col-dot--done" aria-hidden="true"></span>
+              Concluídas <span class="col-count">{{ tarefasConcluidas.length }}</span>
+            </h3>
+            <ul class="task-list" role="list">
+              <li
+                *ngFor="let tarefa of tarefasConcluidas"
+                class="task-item task-item--done"
+                role="listitem"
+              >
+                <label class="task-label">
+                  <input type="checkbox" [checked]="tarefa.concluida" (change)="alternarTarefa(tarefa)" class="task-checkbox" [attr.aria-label]="'Desfazer: ' + tarefa.titulo" />
+                  <span class="task-title">{{ tarefa.titulo }}</span>
+                  <span *ngIf="tarefa.anotacoes" class="task-notes-badge task-notes-badge-clickable" title="Ver anotações" role="button" tabindex="0" (click)="$event.preventDefault(); $event.stopPropagation(); abrirAnotacoesTarefa(tarefa)" (keyup.enter)="abrirAnotacoesTarefa(tarefa)">
+                    📝 <span>Nota</span>
+                  </span>
+                </label>
+                <div class="task-item-actions">
+                  <button class="btn-delete" (click)="abrirAnotacoesTarefa(tarefa)" aria-label="Anotações" title="Ver anotações">
+                    <app-icon name="notes-mini" size="14"></app-icon>
+                  </button>
+                  <button class="btn-delete" (click)="excluirTarefa(espacoAtivo!, tarefa)" aria-label="Excluir tarefa" title="Excluir">
+                    <app-icon name="trash-simple" size="14"></app-icon>
+                  </button>
+                </div>
+              </li>
+              <li *ngIf="tarefasConcluidas.length === 0" class="task-empty text-muted text-sm">
+                Nada concluído ainda
+              </li>
+            </ul>
+          </section>
+        </div>
+
+      </section>
+
+
+      <section *ngIf="espacoAtivo!.abaAtiva === 'anotacoes'" class="tab-panel" role="tabpanel" aria-label="Anotações">
+        <div class="notes-shell">
+          <div class="notes-toolbar">
+            <span class="notes-meta">{{ palavrasAnotacoes }} palavra{{ palavrasAnotacoes !== 1 ? 's' : '' }}</span>
+            <span class="notes-saved">{{ textoStatusPersistencia }}</span>
+          </div>
+          <textarea
+            class="notes-editor form-control"
+            [(ngModel)]="conteudoAnotacoes"
+            placeholder="Escreva seus resumos, fórmulas, links e anotações de revisão aqui…"
+            aria-label="Editor de anotações"
+            spellcheck="false"
+          ></textarea>
+        </div>
+      </section>
+
+
+      <section *ngIf="espacoAtivo!.abaAtiva === 'flashcards'" class="tab-panel" role="tabpanel" aria-label="Flashcards">
+
+
+        <ng-container *ngIf="estaRevisando && flashcardAtual">
+          <div class="review-header">
+            <span class="text-muted text-sm">{{ indiceRevisao + 1 }} / {{ filaRevisao.length }}</span>
+            <button class="btn-ghost" (click)="estaRevisando = false">Encerrar revisão</button>
+          </div>
+
+          <div class="flashcard-scene" (click)="virarFlashcard()" role="button" [attr.aria-label]="cartaoVirado ? 'Clique para ver a frente' : 'Clique para ver o verso'" tabindex="0" (keyup.space)="virarFlashcard()">
+            <div class="flashcard-card" [class.flashcard-card--flipped]="cartaoVirado">
+              <div class="flashcard-face flashcard-face--front" aria-hidden="{{ cartaoVirado }}">
+                <span class="card-label text-xs text-muted">FRENTE</span>
+                <p class="card-content">{{ flashcardAtual.frente }}</p>
+              </div>
+              <div class="flashcard-face flashcard-face--back" aria-hidden="{{ !cartaoVirado }}">
+                <span class="card-label text-xs text-muted">VERSO</span>
+                <p class="card-content">{{ flashcardAtual.verso }}</p>
+              </div>
+            </div>
+          </div>
+          <p class="flip-hint text-sm text-muted" *ngIf="!cartaoVirado">Clique no card para revelar a resposta</p>
+
+          <div *ngIf="cartaoVirado" class="review-actions">
+            <button class="btn-rate btn-rate--hard" (click)="avaliarFlashcard(false)">
+              <app-icon name="close" size="16" strokeWidth="2.5"></app-icon> Difícil
+            </button>
+            <button class="btn-rate btn-rate--easy" (click)="avaliarFlashcard(true)">
+              <app-icon name="check" size="16" strokeWidth="2.5"></app-icon> Fácil
+            </button>
+          </div>
+        </ng-container>
+
+
+        <ng-container *ngIf="estaRevisando && !flashcardAtual">
+          <div class="flashcard-empty">
+            <span class="fc-empty-emoji">🎉</span>
+            <h3>Revisão completa!</h3>
+            <p class="text-muted text-sm">Você revisou todos os cards para hoje.</p>
+            <button class="btn-secondary" (click)="estaRevisando = false">Voltar</button>
+          </div>
+        </ng-container>
+
+
+        <ng-container *ngIf="!estaRevisando">
+
+          <div class="fc-toolbar">
+            <div class="fc-stats text-sm text-muted">
+              <span>{{ todosFlashcards.length }} card{{ todosFlashcards.length !== 1 ? 's' : '' }} total</span>
+              <ng-container *ngIf="flashcardsParaRevisar.length > 0">
+                · <span class="due-badge">{{ flashcardsParaRevisar.length }} para revisar</span>
+              </ng-container>
+            </div>
+            <div class="fc-actions">
+              <button class="btn-primary" (click)="iniciarRevisao()" [disabled]="todosFlashcards.length === 0">
+                <app-icon name="play" size="14" fill="currentColor" stroke="none" aria-hidden="true"></app-icon>
+                <ng-container *ngIf="flashcardsParaRevisar.length > 0">Revisar pendentes ({{ flashcardsParaRevisar.length }})</ng-container>
+                <ng-container *ngIf="flashcardsParaRevisar.length === 0">Revisar todos</ng-container>
+              </button>
+              <button class="btn-secondary" (click)="mostrarAddCartao = !mostrarAddCartao">
+                {{ mostrarAddCartao ? 'Cancelar' : '+ Novo card' }}
+              </button>
+            </div>
+          </div>
+
+
+          <div *ngIf="mostrarAddCartao" class="add-card-form glass-panel">
+            <h4>Novo Flashcard</h4>
+            <div class="card-form-grid">
+              <div class="form-group">
+                <label class="form-label" for="cardFront">Frente (pergunta)</label>
+                <textarea id="cardFront" class="form-control" [(ngModel)]="novaFrenteCartao" rows="3" placeholder="Ex: O que é Big O notation?"></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="cardBack">Verso (resposta)</label>
+                <textarea id="cardBack" class="form-control" [(ngModel)]="novoVersoCartao" rows="3" placeholder="Ex: Uma notação que descreve a complexidade de tempo de um algoritmo…"></textarea>
+              </div>
+            </div>
+            <div class="add-card-actions">
+              <button class="btn-primary" (click)="adicionarFlashcard()" [disabled]="!novaFrenteCartao.trim() || !novoVersoCartao.trim()">Salvar card</button>
+            </div>
+          </div>
+
+
+          <ul class="cards-grid" role="list" aria-label="Flashcards criados">
+            <li *ngFor="let cartao of todosFlashcards" class="card-item glass-panel" role="listitem">
+
+
+              <ng-container *ngIf="cartaoEditandoId !== cartao.id">
+                <div class="card-front-preview">
+                  <span class="card-side-label text-xs">PERGUNTA</span>
+                  <p class="card-side-text">{{ cartao.frente }}</p>
+                </div>
+                <div class="card-meta">
+                  <span class="text-xs text-muted" title="Pontução de retenção">⭐ {{ cartao.pontuacao }}</span>
+                  <div class="task-item-actions card-meta-actions">
+                    <button class="btn-delete btn-edit-task" (click)="iniciarEdicaoFlashcard(cartao)" aria-label="Editar flashcard" title="Editar">
+                      <app-icon name="edit" size="14"></app-icon>
+                    </button>
+                    <button class="btn-delete" (click)="excluirFlashcard(cartao)" aria-label="Excluir flashcard" title="Excluir">
+                      <app-icon name="trash-simple" size="14"></app-icon>
+                    </button>
+                  </div>
+                </div>
+              </ng-container>
+
+
+              <div *ngIf="cartaoEditandoId === cartao.id" class="card-edit-form">
+                <div class="form-group">
+                  <label class="form-label">Pergunta (frente)</label>
+                  <textarea class="form-control" [(ngModel)]="frenteCartaoEditando" rows="2" (keyup.escape)="cancelarEdicaoFlashcard()"></textarea>
+                </div>
+                <div class="form-group card-edit-verso">
+                  <label class="form-label">Resposta (verso)</label>
+                  <textarea class="form-control" [(ngModel)]="versoCartaoEditando" rows="2" (keyup.escape)="cancelarEdicaoFlashcard()"></textarea>
+                </div>
+                <div class="card-edit-actions">
+                  <button class="btn-secondary btn-card-edit-action" (click)="cancelarEdicaoFlashcard()">Cancelar</button>
+                  <button class="btn-primary btn-card-edit-action" (click)="salvarEdicaoFlashcard(cartao)" [disabled]="!frenteCartaoEditando.trim() || !versoCartaoEditando.trim()">Salvar</button>
+                </div>
+              </div>
+
+            </li>
+            <li *ngIf="todosFlashcards.length === 0" class="fc-empty text-muted text-sm">
+              Nenhum flashcard criado. Crie o primeiro clicando em "+ Novo card".
+            </li>
+          </ul>
+        </ng-container>
+
+      </section>
+
+    </ng-container>
+
+
+    <ng-template #emptyState>
+      <div class="empty-state" role="status">
+        <app-icon name="empty-ws" size="48" stroke="var(--color-text-3)" strokeWidth="1.5" aria-hidden="true"></app-icon>
+        <h2>Nenhum espaço selecionado</h2>
+        <p class="text-muted">Crie ou selecione um espaço de trabalho para começar.</p>
+        <button class="btn-primary" (click)="abrirModalEspaco()">Criar Espaço</button>
+      </div>
+    </ng-template>
+
+  </main>
+</div>
+
+
+<div class="modal-backdrop" *ngIf="modalEspacoAberto" (click)="fecharModalEspaco()" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <h3 id="modal-title">{{ espacoEditandoId ? 'Renomear espaço' : 'Criar novo espaço' }}</h3>
+    <p class="modal-subtitle">{{ espacoEditandoId ? 'Digite o novo nome para este espaço.' : 'Organize seus estudos por disciplina ou tema.' }}</p>
+    <div class="form-group">
+      <label class="form-label" for="ws-name-input">Nome do espaço</label>
+      <input
+        type="text"
+        id="ws-name-input"
+        class="form-control"
+        [(ngModel)]="nomeNovoEspaco"
+        (keyup.enter)="confirmarEspaco()"
+        placeholder="Ex: Inglês B2, Algoritmos…"
+        autofocus
+      />
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" (click)="fecharModalEspaco()">Cancelar</button>
+      <button class="btn-primary" (click)="confirmarEspaco()" [disabled]="!nomeNovoEspaco.trim()">
+        {{ espacoEditandoId ? 'Salvar' : 'Criar espaço' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-backdrop" *ngIf="modalAnotacoesTarefa" (click)="fecharAnotacoesTarefa()" role="dialog" aria-modal="true" aria-labelledby="task-notes-title">
+  <div class="modal-box modal-box--wide" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h3 id="task-notes-title">Anotações da tarefa</h3>
+        <p class="modal-subtitle task-notes-task-name">{{ modalAnotacoesTarefa.tarefa.titulo }}</p>
+      </div>
+      <button class="btn-icon" (click)="fecharAnotacoesTarefa()" aria-label="Fechar">
+        <app-icon name="close" size="16"></app-icon>
+      </button>
+    </div>
+    <div class="form-group">
+      <textarea
+        class="form-control task-notes-textarea"
+        [(ngModel)]="modalAnotacoesTarefa.anotacoes"
+        placeholder="Adicione anotações, links, detalhes ou contexto sobre esta tarefa…"
+        rows="8"
+        aria-label="Anotações da tarefa"
+      ></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" (click)="fecharAnotacoesTarefa()">Cancelar</button>
+      <button class="btn-primary" (click)="salvarAnotacoesTarefa()">Salvar anotações</button>
+    </div>
+  </div>
+</div>
+
+<app-footer></app-footer>
