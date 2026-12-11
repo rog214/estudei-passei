@@ -1,6 +1,17 @@
 # EstudeiPassei
 
+![.NET 10](https://img.shields.io/badge/.NET_10-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
+![C#](https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=csharp&logoColor=white)
+![Angular](https://img.shields.io/badge/Angular-DD0031?style=for-the-badge&logo=angular&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+
 Aplicação Full Stack de organização de estudos construída com **.NET 10** e **Angular**, reunindo espaços por disciplina, Pomodoro com rádio Lo-Fi sem anúncios, gestão de tarefas, anotações com salvamento automático e flashcards 3D com repetição espaçada.
+
+## Demonstração ao Vivo
+
+A aplicação está publicada e pode ser testada diretamente (inclusive sem cadastro, pelo Modo Demo):
+**[Acessar EstudeiPassei](https://estudeipassei.runasp.net/)**
 
 ## Funcionalidades
 
@@ -13,9 +24,9 @@ Aplicação Full Stack de organização de estudos construída com **.NET 10** e
 - **Modo Demo:** acesso imediato com 3 espaços pré-populados localmente no navegador, sem necessidade de criar conta.
 - **Tema claro e escuro:** alternância entre *Sálvia & Pedra* (claro) e *Sálvia Noturna* (escuro), totalmente responsivo para mobile.
 
-## Stack
+## Stack e Arquitetura
 
-- **Backend:** C#, ASP.NET Core (.NET 10), Entity Framework Core, SQLite, JWT Bearer, BCrypt.Net
+- **Backend:** C#, ASP.NET Core (.NET 10), Entity Framework Core, SQLite, JWT Bearer, BCrypt.Net — estruturado em camadas (`Controllers → Services → Repositories → Data`)
 - **Frontend:** Angular, TypeScript, RxJS, CSS puro com tokens semânticos
 
 ## Como executar localmente
