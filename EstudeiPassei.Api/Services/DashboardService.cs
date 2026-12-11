@@ -20,6 +20,9 @@ public class DashboardService : IDashboardService
     public async Task<List<DashboardEspacoDto>> ObterEspacosAsync(Guid usuarioId)
     {
         var espacos = await _dashboardRepository.ListarEspacosCompletosAsync(usuarioId);
+        if (espacos.Count == 0)
+            return new List<DashboardEspacoDto>();
+
         var espacoIds = espacos.Select(e => e.Id).ToList();
         var tarefas = await _dashboardRepository.ListarTarefasPorEspacosAsync(espacoIds);
 

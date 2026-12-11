@@ -24,16 +24,14 @@ public class EspacosTrabalhoRepository : IEspacosTrabalhoRepository
             .OrderBy(e => e.DataCriacao)
             .ToListAsync();
 
-    public Task<EspacoTrabalho?> ObterPorIdAsync(Guid id, Guid usuarioId, bool incluirPaginas = false)
-    {
-        IQueryable<EspacoTrabalho> consulta = _contexto.EspacosTrabalho;
-        if (incluirPaginas)
-        {
-            consulta = consulta.Include(e => e.Paginas);
-        }
+    public Task<EspacoTrabalho?> ObterPorIdAsync(Guid id, Guid usuarioId) =>
+        _contexto.EspacosTrabalho
+            .FirstOrDefaultAsync(e => e.Id == id && e.ProprietarioId == usuarioId);
 
-        return consulta.FirstOrDefaultAsync(e => e.Id == id && e.ProprietarioId == usuarioId);
-    }
+    public Task<EspacoTrabalho?> ObterPorIdComPaginasAsync(Guid id, Guid usuarioId) =>
+        _contexto.EspacosTrabalho
+            .Include(e => e.Paginas)
+            .FirstOrDefaultAsync(e => e.Id == id && e.ProprietarioId == usuarioId);
 
     public Task<bool> PertenceAoUsuarioAsync(Guid espacoId, Guid usuarioId) =>
         _contexto.EspacosTrabalho.AnyAsync(e => e.Id == espacoId && e.ProprietarioId == usuarioId);

@@ -138,7 +138,7 @@ public class AuthService : IAuthService
             return Resultado<AuthSessaoResultado>.Falha("Sessão expirada. Faça login novamente.", 401);
 
         var tokenHash = _tokenService.GerarHashToken(refreshToken);
-        var existente = await _usuarioRepository.ObterRefreshTokenPorHashAsync(tokenHash, incluirUsuario: true);
+        var existente = await _usuarioRepository.ObterRefreshTokenComUsuarioPorHashAsync(tokenHash);
 
         if (existente == null)
             return Resultado<AuthSessaoResultado>.Falha("Sessão inválida. Faça login novamente.", 401);

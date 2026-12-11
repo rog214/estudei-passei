@@ -26,17 +26,12 @@ public class DashboardRepository : IDashboardRepository
                 .ThenInclude(p => p.CartoesMemoria)
             .ToListAsync();
 
-    public Task<List<Tarefa>> ListarTarefasPorEspacosAsync(IReadOnlyCollection<Guid> espacoIds)
-    {
-        if (espacoIds.Count == 0)
-            return Task.FromResult(new List<Tarefa>());
-
-        return _contexto.Tarefas
+    public Task<List<Tarefa>> ListarTarefasPorEspacosAsync(IReadOnlyCollection<Guid> espacoIds) =>
+        _contexto.Tarefas
             .AsNoTracking()
             .Where(t => espacoIds.Contains(t.EspacoTrabalhoId))
             .OrderBy(t => t.DataCriacao)
             .ToListAsync();
-    }
 
     public async Task SubstituirEspacosUsuarioAsync(
         Guid usuarioId,
@@ -49,23 +44,13 @@ public class DashboardRepository : IDashboardRepository
             .Where(e => e.ProprietarioId == usuarioId)
             .ToListAsync();
 
-        if (existentes.Count > 0)
-        {
-            _contexto.EspacosTrabalho.RemoveRange(existentes);
-            await _contexto.SaveChangesAsync();
-        }
-
-        if (novosEspacos.Count > 0)
-        {
-            _contexto.EspacosTrabalho.AddRange(novosEspacos);
-        }
-
-        if (novasTarefas.Count > 0)
-        {
-            _contexto.Tarefas.AddRange(novasTarefas);
-        }
-
+        _contexto.EspacosTrabalho.RemoveRange(existentes);
         await _contexto.SaveChangesAsync();
+
+        _contexto.EspacosTrabalho.AddRange(novosEspacos);
+        _contexto.Tarefas.AddRange(novasTarefas);
+        await _contexto.SaveChangesAsync();
+
         await transacao.CommitAsync();
     }
 }

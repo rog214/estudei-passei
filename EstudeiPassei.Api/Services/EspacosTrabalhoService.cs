@@ -25,7 +25,7 @@ public class EspacosTrabalhoService : IEspacosTrabalhoService
 
     public async Task<Resultado<EspacoTrabalho>> ObterPorIdAsync(Guid id, Guid usuarioId)
     {
-        var espaco = await _espacosRepository.ObterPorIdAsync(id, usuarioId, incluirPaginas: true);
+        var espaco = await _espacosRepository.ObterPorIdComPaginasAsync(id, usuarioId);
         if (espaco == null)
             return Resultado<EspacoTrabalho>.Falha("Espaço de trabalho não encontrado.", 404);
 

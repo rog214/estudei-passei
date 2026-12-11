@@ -35,16 +35,13 @@ public class UsuarioRepository : IUsuarioRepository
         return Task.CompletedTask;
     }
 
-    public Task<RefreshToken?> ObterRefreshTokenPorHashAsync(string tokenHash, bool incluirUsuario = false)
-    {
-        IQueryable<RefreshToken> consulta = _contexto.RefreshTokens;
-        if (incluirUsuario)
-        {
-            consulta = consulta.Include(rt => rt.Usuario);
-        }
+    public Task<RefreshToken?> ObterRefreshTokenPorHashAsync(string tokenHash) =>
+        _contexto.RefreshTokens.FirstOrDefaultAsync(rt => rt.TokenHash == tokenHash);
 
-        return consulta.FirstOrDefaultAsync(rt => rt.TokenHash == tokenHash);
-    }
+    public Task<RefreshToken?> ObterRefreshTokenComUsuarioPorHashAsync(string tokenHash) =>
+        _contexto.RefreshTokens
+            .Include(rt => rt.Usuario)
+            .FirstOrDefaultAsync(rt => rt.TokenHash == tokenHash);
 
     public Task<List<RefreshToken>> ListarRefreshTokensAtivosAsync(Guid usuarioId) =>
         _contexto.RefreshTokens
