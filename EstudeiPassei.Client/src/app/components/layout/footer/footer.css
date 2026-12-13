@@ -70,3 +70,14 @@
   border-color: #0a66c2;
   background: rgba(10, 102, 194, 0.08);
 }
+
+@media (max-width: 600px) {
+  .footer-inner {
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .footer-sep {
+    display: none;
+  }
+}
